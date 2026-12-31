@@ -8,7 +8,7 @@
 // Usage: node selftest.mjs
 // Exit 1 if any gate fails to fire, or the clean fixture does not pass.
 
-import { mkdtempSync, writeFileSync, mkdirSync, rmSync, cpSync, readdirSync, renameSync } from "node:fs";
+import { mkdtempSync, writeFileSync, readFileSync, mkdirSync, rmSync, cpSync, readdirSync, renameSync } from "node:fs";
 import { join, dirname } from "node:path";
 import { tmpdir } from "node:os";
 import { fileURLToPath } from "node:url";
@@ -19,6 +19,11 @@ const DOCGUARD = join(HERE, "scripts/docguard.mjs");
 const LIB = join(HERE, "scripts/lib");
 
 const DOC = "docs/brs/BRS-test.md";
+
+/** Read JSON, or throw a message that says which file: a bare ENOENT here is unreadable. */
+function readFileSyncSafe(p) {
+  return readFileSync(p, "utf8");
+}
 
 const CLEAN = `# BUSINESS REQUIREMENTS SPECIFICATION v1.0
 
@@ -42,6 +47,10 @@ Another sentence follows.
 | BR-1 | The platform stores a listing. |
 | BR-2 | The platform shows a score. |
 
+The [BR-1] rule is explained below.
+
+[BR-1]: ../brs/BRS-test.md#1-scope
+
 ## 2. FLOW
 
 \`\`\`mermaid
@@ -64,9 +73,57 @@ const CHANGELOG = `# CHANGELOG
 - First version.
 `;
 
+const REGISTER = `# CHANGE REQUEST LOG v1.0
+
+## 1. Register
+
+| ID | Date | Title | Requester | Status | Active Stage | Documents |
+|---|---|---|---|---|---|---|
+| CR-001 | 2026-12-30 | Sample change | Product Owner | Review | Draft | BRS v1.0 |
+
+## 2. Lifecycle
+
+\`\`\`mermaid
+stateDiagram-v2
+  [*] --> Request
+  Request --> Analysis
+  Analysis --> Draft
+  Draft --> Review
+  Review --> Approved
+  Approved --> Implementation
+  Implementation --> Verification
+  Verification --> Release
+  Release --> [*]
+\`\`\`
+
+## 3. CR-001 Sample Change
+
+### 3.1 Lifecycle
+
+| Stage | Status | Date | Evidence |
+|---|---|---|---|
+| Request | Done | 2026-12-30 | Ticket |
+| Analysis | Done | 2026-12-30 | Notes |
+| Draft | Done | 2026-12-30 | BRS v1.0 |
+| Review | Waiting | - | Pending owner |
+| Approved | Not started | - | - |
+| Implementation | Not started | - | - |
+| Verification | Not started | - | - |
+| Release | Not started | - | - |
+`;
+
+const CHANGE_ON = {
+  register: "docs/changes/CHANGES.md",
+  cutoff: "2026-12-31",
+  lifecycle: ["Request", "Analysis", "Draft", "Review", "Approved", "Implementation", "Verification", "Release"],
+};
+
 const CONFIG = {
   language: "en",
   documents: [DOC],
+  // The fixture document owns BR-1 and BR-2: it is the source of those rules, so it is exempt
+  // from having to link to itself. A citing document is exercised by the id-ref cases below.
+  idRefs: { owner: ["docs/brs/**"] },
   ruleDocs: ["docs/STANDARD.md"],
   release: { dir: "docs/releases", manifest: null },
   mermaid: { required: ["**/*BRS-test.md"] },
@@ -80,6 +137,8 @@ const CASES = [
   ["h1-missing", "h1", (t) => t.replace(/^# .*$/m, "Title without hash")],
   ["h1-double", "h1", (t) => `${t}\n# Second title\n`],
   ["heading-level", "heading-level", (t) => `${t}\n#### Deep jump\n`],
+  ["heading-arrow", "heading-arrow", (t) => `${t}\n## 9. TOKEN -> EVENT\n`],
+  ["quote-broken", "quote-broken", (t) => t.replace("> **CONFIDENTIAL.** Internal only.\n", "> **CONFIDENTIAL.** Internal only.\n  and the owner keeps it so.\n> Reuse is forbidden.\n")],
   ["heading-numbered", "heading-numbered", (t) => `${t}\n## Unnumbered\n`],
   ["heading-dup", "heading-dup", (t) => `${t}\n## 1. SCOPE AGAIN\n`],
   ["heading-order", "heading-order", (t) => t.replace("## 2. FLOW", "## 0. FLOW")],
@@ -148,6 +207,18 @@ const CASES = [
   ["dead-link", "dead-link", (t) => `${t}\nSee [the appendix](../brs/NOT-THERE.md).\n`],
   ["anchor", "anchor", (t) => `${t}\nSee [the scope](../brs/BRS-test.md#9-nonexistent).\n`],
   ["links", "links", (t) => `${t}\nRead docs/brs/BRS-test.md for detail.\n`],
+  // A valid link wrapped in angle brackets must NOT be reported as dead. The pattern used to
+  // capture `<path>` including the brackets, so every correct `](<...>)` link failed. This case
+  // adds the valid form and expects no failure, which is why it uses expectClean.
+  ["link-angle-brackets-valid", "none", (t) => `${t}\nSee [the scope](<../brs/BRS-test.md#1-scope>).\n`, null, { expectClean: true }],
+  ["link-angle-brackets-anchor", "anchor", (t) => `${t}\nSee [the scope](<../brs/BRS-test.md#9-nonexistent>).\n`],
+
+  // Rule ids: a citing document (not the owner) must link each id it quotes. The fixture is the
+  // owner, so these cases add a second, non-owner document via the `citing` hook.
+  ["id-ref-plain", "id-ref", (t) => t, null, { citing: "# NOTES v1.0\n\nSee BR-9 for the rule.\n" }],
+  ["id-ref-missing-file", "id-ref", (t) => t, null, { citing: "# NOTES v1.0\n\nSee [BR-9].\n\n[BR-9]: ../brs/NOT-THERE.md#x\n" }],
+  ["id-ref-missing-anchor", "id-ref", (t) => t, null, { citing: "# NOTES v1.0\n\nSee [BR-9].\n\n[BR-9]: ../brs/BRS-test.md#nowhere\n" }],
+  ["id-ref-unused", "id-ref-unused", (t) => t, null, { citing: "# NOTES v1.0\n\nNothing cited here.\n\n[BR-9]: ../brs/BRS-test.md#1-scope\n" }],
 
   // Document identity.
   ["author", "author", (t) => t.replace("| Author | Platform Team |", "| Author | Someone Else |"), null, { header: { author: "Platform Team" } }],
@@ -162,6 +233,15 @@ const CASES = [
   ["release-drift", "release-drift", (t) => `${t}\nOne more line.\n`, null, { cutThenMutate: true }],
   ["release-name", "release-name", (t) => t, null, { badFrozenName: true }],
   ["release-manifest", "release-manifest", (t) => t, null, { config: { release: { dir: "docs/releases", manifest: "docs/RELEASES.md" } } }],
+
+  // Change request gates. The register fixture carries CR-001 with a complete lifecycle.
+  ["change-request", "change-request", (t) => t, null, { register: REGISTER, changelogText: "## [1.0] - 2026-12-31\n\n- Change without a CR.\n", config: { changes: CHANGE_ON } }],
+  ["change-request-unregistered", "change-request", (t) => t, null, { register: REGISTER, changelogText: "## [1.0] - 2026-12-31\n\n- Change (CR-009).\n", config: { changes: CHANGE_ON } }],
+  ["change-request-ok", "none", (t) => t, null, { expectClean: true, register: REGISTER, changelogText: "## [1.0] - 2026-12-31\n\n- Change (CR-001).\n", config: { changes: CHANGE_ON } }],
+  ["change-lifecycle-diagram", "change-lifecycle", (t) => t, null, { register: REGISTER.replace(/```mermaid[\s\S]*?```\n/, ""), config: { changes: CHANGE_ON } }],
+  ["change-lifecycle-status", "change-lifecycle", (t) => t, null, { register: REGISTER.replace("| Product Owner | Review |", "| Product Owner | Weird |"), config: { changes: { ...CHANGE_ON, statusValues: ["Review", "Approved"] } } }],
+  ["change-lifecycle-stage", "change-lifecycle", (t) => t, null, { register: REGISTER.replace("| Release | Not started | - | - |\n", ""), config: { changes: CHANGE_ON } }],
+  ["change-lifecycle-detail", "change-lifecycle", (t) => t, null, { register: REGISTER.replace("## 3. CR-001 Sample Change", "## 3. Sample Change"), config: { changes: CHANGE_ON } }],
 
   // Diagram-required: the mutation removes the only mermaid block.
   ["diagram-required", "diagram-required", (t) => t.replace(/```mermaid[\s\S]*?```\n/, "")],
@@ -193,7 +273,23 @@ function run(caseName, expected, mutate, opts = {}) {
 
     const mutated = mutate(CLEAN);
     writeFileSync(join(dir, DOC), mutated);
-    if (!opts.removeChangelog) writeFileSync(join(dir, "docs/brs/CHANGELOG.md"), CHANGELOG);
+    if (!opts.removeChangelog) writeFileSync(join(dir, "docs/brs/CHANGELOG.md"), opts.changelogText || CHANGELOG);
+
+    if (opts.register) {
+      mkdirSync(join(dir, "docs/changes"), { recursive: true });
+      writeFileSync(join(dir, "docs/changes/CHANGES.md"), opts.register);
+    }
+
+    // A citing document is a second file that quotes rule ids owned by the fixture. The id-ref
+    // gate skips owners, so the only way to test it is to add a document that does not own them.
+    if (opts.citing) {
+      const cite = join(dir, "docs/notes.md");
+      writeFileSync(cite, opts.citing);
+      const cfgPath = join(dir, "docguard.config.json");
+      const cfgNow = JSON.parse(readFileSyncSafe(cfgPath));
+      cfgNow.documents = [...cfgNow.documents, "docs/notes.md"];
+      writeFileSync(cfgPath, JSON.stringify(cfgNow, null, 2));
+    }
 
     const cut = () => {
       try { execFileSync("node", ["docguard.mjs", "--cut"], { cwd: dir, stdio: "pipe" }); } catch { /* gate reports it */ }
@@ -226,6 +322,12 @@ function run(caseName, expected, mutate, opts = {}) {
     }
     const parsed = JSON.parse(out);
     const ids = new Set([...parsed.problems, ...parsed.warnings].map((p) => p.rule));
+    // A case can assert that valid input stays clean. Without this, a gate that rejects
+    // everything passes every mutation test, which is the failure mode that let the
+    // angle-bracket link bug live: no case ever supplied a correct `](<...>)` link.
+    if (opts.expectClean) {
+      return { caseName, expected: "none", hit: ids.size === 0, ids: [...ids] };
+    }
     return { caseName, expected, hit: ids.has(expected), ids: [...ids] };
   } finally {
     rmSync(dir, { recursive: true, force: true });

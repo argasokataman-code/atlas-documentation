@@ -17,6 +17,7 @@ import { readFileSync, writeFileSync, existsSync, readdirSync, mkdirSync } from 
 import { join, dirname, basename } from "node:path";
 import { loadConfig, documentPaths, matchesAny } from "./lib/config.mjs";
 import { versionOf, dateOf } from "./lib/gates-release.mjs";
+import { slugifyHeading } from "./lib/anchor.mjs";
 
 // Wrapped so an early exit can `return`; a top-level `return` is illegal in an ES module.
 function main() {
@@ -73,12 +74,9 @@ function main() {
   }
 
   function anchor(title) {
-    return title
-      .toLowerCase()
-      .replace(/[`*_~]/g, "")
-      .replace(/[^\p{L}\p{N}\s-]/gu, "")
-      .trim()
-      .replace(/\s+/g, "-");
+    // One slug implementation for the whole skill (lib/anchor.mjs). A private copy here
+    // produced links the link gate disagreed with.
+    return slugifyHeading(title);
   }
 
   const written = [];

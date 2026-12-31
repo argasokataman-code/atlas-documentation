@@ -194,6 +194,15 @@ const DEFAULT_CONFIG = {
   },
   // Release tracking. Disabled unless a releases directory is configured.
   release: { dir: null, manifest: "RELEASES.md" },
+  // Change requests. `cutoff: null` disables the change-request gate until a project opts in.
+  changes: {
+    register: "docs/changes/CHANGES.md",
+    cutoff: null,
+    grandfathered: {},
+    lifecycle: ["Request", "Analysis", "Draft", "Review", "Approved", "Implementation", "Verification", "Release"],
+    statusLabel: "Status",
+    statusValues: null,
+  },
   // `required` lists globs for documents that describe a flow. `sectionMaxLines` caps how long a
   // section may run without its own diagram; null disables the distance rule.
   mermaid: { required: [], sectionMaxLines: 250 },
@@ -233,6 +242,7 @@ function mergePreset(cfg) {
   out.header.keys = { ...DEFAULT_CONFIG.header.keys, ...(cfg.header?.keys || {}) };
   out.sentences = { ...DEFAULT_CONFIG.sentences, ...(cfg.sentences || {}) };
   out.release = { ...DEFAULT_CONFIG.release, ...(cfg.release || {}) };
+  out.changes = { ...DEFAULT_CONFIG.changes, ...(cfg.changes || {}) };
   out.standardDoc = cfg.standardDoc || DEFAULT_CONFIG.standardDoc;
   out.mermaid = { ...DEFAULT_CONFIG.mermaid, ...(cfg.mermaid || {}) };
   // Status values, forbidden words, and abbreviations come from the preset unless overridden.

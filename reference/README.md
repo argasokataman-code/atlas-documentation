@@ -2,11 +2,12 @@
 
 | File | Contents |
 |---|---|
-| `scripts/docguard.mjs` | gate runner: shape, diagram, link, and release gates in one exit code |
+| `scripts/docguard.mjs` | gate runner: shape, diagram, link, release, and change request gates in one exit code |
 | `scripts/docindex.mjs` | generates `docs/INDEX.md` and per-folder section maps; `--check` fails when stale |
 | `scripts/rules-check.mjs` | compares the standard's gate table with the implemented gate list, both directions |
 | `selftest.mjs` | one mutation per gate; asserts each gate fires and the clean fixture passes |
 | `scripts/templates/STANDARD.md` | the standard document to copy into a project |
+| `scripts/templates/CHANGES.md` | change request register template with lifecycle diagram and stage table |
 | `reference/config.md` | every config key, with defaults |
 | `reference/migration.md` | converting prose rules, ASCII diagrams, and undated changelogs |
 
@@ -45,6 +46,12 @@
 | "click here" as link text | `vague-link` | FAIL |
 | `## [2.9]` with no date | `changelog-entry` | FAIL |
 | Document edited after `--cut` | `release-drift` | FAIL |
+| New changelog entry cites no registered CR | `change-request` | FAIL |
+| CR lifecycle diagram, detail, stage row, or status invalid | `change-lifecycle` | FAIL |
+| Rule id quoted as plain text | `id-ref` | FAIL |
+| Rule id definition never cited | `id-ref-unused` | FAIL |
+| Blockquote continuation loses its `>` marker | `quote-broken` | FAIL |
+| Heading contains an arrow | `heading-arrow` | FAIL |
 | Version in the filename | checked by the file naming rule, not a gate | - |
 | Owner named as a person | `owner-role` | FAIL |
 | Status outside the allowed set | `status-value` | FAIL |

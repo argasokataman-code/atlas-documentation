@@ -29,6 +29,14 @@ also work. `node scripts/docguard.mjs --init` writes a starter.
     "guard": "dll|dsb|dst|etc|vs|hlm|vol|th|No|PT|CV|mis|dgn|sbg|e\\.g|i\\.e"
   },
   "release": { "dir": "docs/arsip/releases", "manifest": null },
+  "changes": {
+    "register": "docs/changes/CHANGES.md",
+    "cutoff": "2026-12-31",
+    "grandfathered": { "docs/guidebook/CHANGELOG.md": "1.6" },
+    "lifecycle": ["Permintaan", "Analisis", "Draft Dokumen", "Review", "Disetujui", "Implementasi", "Verifikasi", "Rilis"],
+    "statusLabel": "Status",
+    "statusValues": ["Review", "Disetujui", "Ditolak"]
+  },
   "mermaid": { "required": ["**/*BISNIS-FLOW*.md", "**/*SRS*.md"] },
   "roadmapHeading": "(roadmap|rencana|peta jalan)",
   "decimalSeparator": "dot",
@@ -102,6 +110,27 @@ The version comes from the H1 (`# TITLE v2.9`), the date from `| Date | 7 Decemb
 `Date: 2026-12-07`. Both forms parse.
 
 `manifest` is optional; when set, the gate requires the file to exist.
+
+### `changes`
+
+Change request tracking. `cutoff: null` disables `change-request`, so a project opts in by
+setting an ISO date. The register is a governed document at `register`, with its own changelog
+and frozen release; `node scripts/docguard.mjs --init` copies the template there if missing.
+
+| Key | Meaning |
+|---|---|
+| `register` | path of the CR register, default `docs/changes/CHANGES.md` |
+| `cutoff` | `YYYY-MM-DD`; latest changelog entries dated on or after it must cite a registered `CR-NNN` |
+| `grandfathered` | map of changelog path to one version skipped for pre-register history |
+| `lifecycle` | stage names every CR detail lifecycle table must list with a non-empty status |
+| `statusLabel` | header label of the register status column, default `Status` |
+| `statusValues` | allowed register status values; `null` skips the value check |
+
+`change-request` fails when the cite is missing or names an unregistered CR.
+`change-lifecycle` fails when the register has no Mermaid lifecycle diagram, a registered CR has
+no detail heading, a lifecycle stage row is missing or empty, or a register status is outside
+`statusValues`. The gate checks traceability and structure; it does not judge whether the approval
+itself is sound.
 
 ### `mermaid.required`
 

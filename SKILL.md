@@ -5,6 +5,8 @@ description: Machine-enforced documentation standard for any repo. Turns a prose
 
 # Atlas Documentation
 
+Version: 1.1.0 (see `CHANGELOG.md`).
+
 A standard is only real if something breaks when you violate it. This skill installs that
 something: a config-driven gate runner plus a written standard whose every rule names the gate
 that enforces it.
@@ -50,8 +52,8 @@ cp <skill>/selftest.mjs ./selftest.mjs
 node scripts/docguard.mjs --init
 ```
 
-`--init` writes `docguard.config.json` and `docs/STANDARD.md` (never overwrites either). Then
-edit the config:
+`--init` writes `docguard.config.json`, `docs/STANDARD.md`, and `docs/changes/CHANGES.md`
+(never overwrites any of them). Then edit the config:
 
 | Key | Purpose |
 |---|---|
@@ -64,6 +66,11 @@ edit the config:
 | `header.required` | which of those must be present |
 | `header.classification` | value plus banner text; set once, both gates follow |
 | `release.dir` | frozen release directory; `null` disables release gates |
+| `changes.register` | change request register path; template at `templates/CHANGES.md` |
+| `changes.cutoff` | ISO date; latest changelog entries on or after it must cite a registered CR; `null` disables the gate |
+| `changes.lifecycle` | stage names every CR detail table must contain |
+| `changes.statusValues` | allowed register status values; `null` skips the value check |
+| `changes.grandfathered` | changelog path to version map skipped for pre-register releases |
 | `mermaid.required` | globs of documents that must contain a diagram |
 | `decimalSeparator` | `dot`, `comma`, or `null` |
 
@@ -135,6 +142,7 @@ Read `scripts/templates/STANDARD.md` for the full table. The short version:
 | Diagrams | Mermaid only, parseable, one per flow document | GitHub renders Mermaid; an ASCII box cannot be edited without realigning |
 | References | markdown links only, no line numbers, no vague link text | a line number is wrong within one commit |
 | Versioning | version in H1, dated changelog entry, frozen release file | a version without a date cannot be reconstructed |
+| Change request | registered CR cites in changelog, lifecycle diagram, stage rows per CR | a new version with no tracked request, decision, and lifecycle leaves no audit trail |
 | Identity | banner, classification, named author, role owner when separate | a document that leaves the repo loses its context |
 
 ## Diagram gate detail
@@ -182,6 +190,7 @@ If the project already has a prose standard, do not start fresh and do not keep 
 | `reference/config.md` | every config key, with defaults |
 | `reference/migration.md` | converting prose rules, ASCII diagrams, and undated changelogs |
 | `scripts/templates/STANDARD.md` | the standard document to copy into a project |
+| `scripts/templates/CHANGES.md` | change request register template with lifecycle stages |
 
 ## Known limits
 
@@ -206,3 +215,8 @@ State these to the user instead of claiming more than the gates do:
   is usually right anyway. Severity is WARN for that reason.
 - Release gates assume one version per document in the H1. A project versioning a whole set of
   documents together needs `release.dir: null` and a different mechanism.
+- Change request gates are off until `changes.cutoff` is set. `change-request` checks only the
+  latest dated changelog entry per topic; older entries are history. `change-lifecycle` checks
+  the configured stage names and optionally configured status values, not whether a decision is
+  sound or an approval is genuine. `changes.grandfathered` skips exactly one pre-register version
+  per changelog path.

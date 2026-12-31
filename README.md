@@ -1,5 +1,7 @@
 # atlas-documentation
 
+Versi: 1.1.0 (lihat `CHANGELOG.md`).
+
 Skill OpenCode: documentation standard yang enforceable. Filosofi satu baris: **a rule without a
 gate is decoration.** Tiap aturan di `docs/STANDARD.md` wajib menunjuk gate yang bisa gagal, dan
 `rules-check.mjs` memaksa dua daftar itu sinkron dua arah. Limit angka di standar juga dibaca dari
@@ -56,18 +58,24 @@ bukan cuma terjemahan.
 ## Isi
 
 ```
-SKILL.md                 workflow5 langkah (survey -> init -> triage -> selftest -> pre-commit)
-selftest.mjs             mutasi per gate: gate yang gak pernah fire dianggap rusak (66 mutasi)
+SKILL.md                 workflow 5 langkah (survey -> init -> triage -> selftest -> pre-commit)
+VERSION                  versi skill
+CHANGELOG.md             riwayat versi skill
+selftest.mjs             mutasi per gate: gate yang gak pernah fire dianggap rusak (81 mutasi)
 scripts/
   docguard.mjs           CLI utama: check / --init / --rules / --verbose / --json / --strict
                          / --cut / --write-baseline / --force
   rules-check.mjs        standar <-> gate list sinkron + limit angka sama dengan kode
   lib/config.mjs         preset bahasa (en/id), LIMITS, discovery dokumen
+  lib/anchor.mjs         slug heading GitHub-compatible, satu sumber untuk link + index
   lib/gates-shape.mjs    kalimat, paragraf, heading, tabel, fragment, list, AI-tells
   lib/gates-diagram.mjs  diagram wajib render (Mermaid only) + diagram-flow per section
   lib/gates-links.mjs    link mati, anchor, referensi polos
+  lib/gates-idref.mjs    rule id wajib link ke definisi yang valid
   lib/gates-release.mjs  versi H1, changelog bertanggal, file beku
+  lib/gates-changes.mjs  CR register + lifecycle CR dan changelog
   templates/STANDARD.md  template standar berisi gate table
+  templates/CHANGES.md   template change request log dengan lifecycle
 reference/
   README.md              peta file + tabel "mistake -> gate"
   config.md              tiap key config + default
@@ -87,15 +95,21 @@ node scripts/rules-check.mjs          # standar <-> kode sinkron
 
 Set `language: "id"` di `docguard.config.json` buat dokumen Indonesia.
 
-## Gate (59)
+Nyalakan change request: isi `changes.cutoff` (tanggal ISO) dan salin pola
+`scripts/templates/CHANGES.md` ke `changes.register`. Changelog yang bertanggal mulai cutoff wajib
+menyebut `CR-NNN` terdaftar, dan tiap CR wajib punya diagram lifecycle, detail, dan baris tiap
+tahap lifecycle.
+
+## Gate (65)
 
 Shape: `sentence-split`, `sentence-fragment`, `sentence-long`, `sentence-target`,
 `paragraph-long`, `prose-long`, `prose-list`, `list-marker`, `bullet-long`,
-`heading-numbered`, `heading-order`, `heading-level`, `heading-dup`, `table-blank`,
-`table-cols`, `cell-long`, `row-long`, `empty-cell`, `fence-balance`, `fence-lang`,
-`bold-ratio`, `dash`, `first-person`, `hedge-stack`, `delayed-opener`, `summary-closer`,
-`contrast-repeat`, `slop`, `status-value`, `abbrev-undefined`, `decimal-comma`, `dup-paragraph`,
-`todo-marker`, `secret-banner`, `classification`, `owner-role`, `author`, `header-required`.
+`heading-numbered`, `heading-order`, `heading-level`, `heading-dup`, `heading-arrow`,
+`quote-broken`, `table-blank`, `table-cols`, `cell-long`, `row-long`, `empty-cell`,
+`fence-balance`, `fence-lang`, `bold-ratio`, `dash`, `first-person`, `hedge-stack`,
+`delayed-opener`, `summary-closer`, `contrast-repeat`, `slop`, `status-value`,
+`abbrev-undefined`, `decimal-comma`, `dup-paragraph`, `todo-marker`, `secret-banner`,
+`classification`, `owner-role`, `author`, `header-required`, `id-ref`, `id-ref-unused`.
 
 Diagram: `diagram-required` (dokumen flow wajib punya Mermaid), `diagram-flow` (section yang
 dinamai/dinarasikan flow wajib digambar), `diagram-section` (section >250 baris wajib punya
@@ -106,14 +120,18 @@ Links: `dead-link`, `anchor`, `links`, `vague-link`, `doc-line-ref`.
 Release: `release-version`, `release-date`, `release-drift`, `release-missing`, `release-name`,
 `release-manifest`, `changelog-missing`, `changelog-entry`, `revision-log`, `roadmap-code`.
 
+Change request: `change-request` (changelog terbaru sejak cutoff wajib cite CR terdaftar),
+`change-lifecycle` (register punya diagram lifecycle, tiap CR punya detail dan baris semua tahap,
+status register valid).
+
 Daftar + severitas lengkap: `node scripts/docguard.mjs --rules` dan gate table di
 `docs/STANDARD.md`.
 
 ## Bukti
 
 ```
-node selftest.mjs               → clean fixture: PASS,66 mutation(s), every gate fired
-node scripts/rules-check.mjs    → PASS (59 gate(s), all declared)
+node selftest.mjs               → clean fixture: PASS,81 mutation(s), every gate fired
+node scripts/rules-check.mjs    → PASS (65 gate(s), all declared)
 node scripts/docguard.mjs       → exit1 saat ada FAIL,0 saat bersih
 ```
 
@@ -127,3 +145,5 @@ node scripts/docguard.mjs       → exit1 saat ada FAIL,0 saat bersih
 - `prose-list` heuristik: kalimat mengalir dari5 klausa pendek bisa kena WARN; fix yang
   diminta (jadi list) biasanya memang benar. Severity WARN untuk itu.
 - Baseline (`--write-baseline`) hanya boleh turun; naik butuh `--force` + justifikasi commit.
+- Gate change request cuma aktif kalau `changes.cutoff` diisi; versi lama sebelum register ada
+  dilewati lewat `changes.grandfathered` per file changelog dan versi.

@@ -66,6 +66,40 @@ export function lintShape(file, text, cfg) {
     if (h1.length > 1) add("h1", lines.findIndex((l) => /^#\s+\S/.test(l)) + 1, `${h1.length} level-1 headings; keep one`);
   }
 
+  // --- continuation lines inside a blockquote keep their marker ----------------------------
+  // A blockquote is used for the classification banner, the `Sumber:` line, and header notes.
+  // It is written with `>` on every line because Markdown's lazy continuation joins a line
+  // without `>` onto the previous one verbatim: the quote still renders as one paragraph, so
+  // the damage is invisible and grows every time a sentence is edited. A line that sits
+  // between two quote lines and is not itself a heading, table row, list item, fence, or
+  // indented code is almost always a line that lost its marker.
+  {
+    for (let i = 1; i < lines.length - 1; i++) {
+      if (mask[i]) continue;
+      const cur = lines[i];
+      if (cur.trim() === "") continue;
+      if (/^\s*>/.test(cur)) continue;
+      if (/^\s*(?:[-*+]|\d+\.)\s/.test(cur)) continue;
+      if (/^\s*(?:#{1,6}\s|\||```|<!--)/.test(cur)) continue;
+      if (/^(?: {4}|\t)/.test(cur)) continue;
+      if (!/^\s*>/.test(lines[i - 1]) || !/^\s*>/.test(lines[i + 1])) continue;
+      add("quote-broken", i + 1, "continuation line inside a blockquote has no `>` marker; prefix it so the quote stays whole");
+    }
+  }
+
+  // --- headings use words, not arrows ------------------------------------------------------
+  // A heading is also an anchor: `->` becomes a run of hyphens in the GitHub slug, which is
+  // hard to type by hand and easy to mistype when referenced. Prose keeps its arrows.
+  lines.forEach((l, i) => {
+    if (mask[i]) return;
+    const m = /^(#{1,6})\s+(.*)$/.exec(l);
+    if (!m) return;
+    const hit = /->|=>|<-|<=/.exec(m[2]);
+    if (hit) {
+      add("heading-arrow", i + 1, `heading contains "${hit[0]}"; write "to" or "becomes" so the anchor stays typeable`);
+    }
+  });
+
   // --- heading levels must not skip --------------------------------------------------------
   {
     let prev = 0;

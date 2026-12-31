@@ -165,8 +165,22 @@ The gate does not judge layout or meaning. Preview the diagram before publishing
 | The anchor names a heading in the target | `anchor` |
 | No reference to a line number | `doc-line-ref` |
 | Link text means something out of context | `vague-link` |
+| A quoted rule id is written as a link, with a definition line in the document | `id-ref` |
+| The definition points at a file and an anchor that exist | `id-ref` |
+| A definition nobody cites is deleted | `id-ref-unused` |
 
 A line number is wrong within one commit. Cite the section anchor instead.
+
+A rule id is the same problem in another shape. `BR-71` in running text tells the reader a rule
+exists and gives no way to reach it. Write it as `[BR-71]` and put the target once, near the end
+of the document:
+
+```text
+[BR-71]: ../brs/BRS.md#12-business-rules
+```
+
+The document that OWNS the rules is exempt, because its own tables are where the rule is written
+down. Declare the owner in config: `idRefs: { "owner": ["docs/brs/**"] }`.
 
 ## 6. VERSIONING
 
@@ -197,6 +211,28 @@ because a version without a date cannot be reconstructed from history.
 No version in the filename. `docs/brs/BRS-project.md`, not `BRS-project-V2.md`. The version lives
 in the H1 and in `CHANGELOG.md`; the filename stays stable so links never break.
 
+### 6.3 Change Request
+
+Every governed document whose latest changelog entry is dated on or after `changes.cutoff` must
+cite a registered `CR-NNN` id in that entry.
+The register lives in `changes.register` and records the request date, scope, lifecycle, affected
+versions, approval, and verification evidence.
+The register is a governed document with its own version, changelog, and frozen release.
+Versions released before the register existed are listed in `changes.grandfathered` and skipped
+for that exact version only.
+
+| Rule | Gate |
+|---|---|
+| Latest changelog entry dated on or after the cutoff cites a registered `CR-NNN` id | `change-request` |
+| Register draws the lifecycle, every CR has a detail section, and each lifecycle stage has a row | `change-lifecycle` |
+| Register status stays inside `changes.statusValues` when configured | `change-lifecycle` |
+
+A change request moves through the configured lifecycle: request, analysis, draft, review,
+approval or rejection, implementation, verification, release.
+Implementation starts only after the approval stage is recorded.
+A CR that changes BRS, PRD, SRS, API, or Security updates the register in the same change as the
+document versions.
+
 ## 7. IDENTIFIERS
 
 Requirement identifiers are stable and unique across the project.
@@ -222,6 +258,8 @@ match it exactly.
 | `author` | FAIL | unnamed author when the project requires one |
 | `bold-ratio` | WARN | bold used as decoration |
 | `cell-long` | FAIL | unreadable table cell |
+| `change-lifecycle` | FAIL | missing lifecycle diagram, detail, stage, or invalid register status |
+| `change-request` | FAIL | new document version without a registered change request |
 | `changelog-entry` | FAIL | version with no dated changelog entry |
 | `changelog-missing` | FAIL | version history with nowhere to live |
 | `classification` | FAIL | missing classification field |
@@ -241,7 +279,10 @@ match it exactly.
 | `fence-lang` | FAIL | fence with no language |
 | `first-person` | FAIL | reference document written as a message |
 | `h1` | FAIL | zero or several titles |
+| `id-ref` | FAIL | rule id quoted without a link to where it is defined |
+| `id-ref-unused` | FAIL | rule id definition that nothing cites |
 | `header-required` | FAIL | missing date, status, or owner |
+| `heading-arrow` | FAIL | heading holds an arrow instead of a word |
 | `heading-dup` | FAIL | two sections with the same number |
 | `heading-level` | FAIL | skipped heading level |
 | `heading-numbered` | FAIL | unnumbered section |
@@ -254,6 +295,7 @@ match it exactly.
 | `paragraph-long` | FAIL | paragraph that hides its own structure |
 | `bullet-long` | FAIL | list item that became a section of its own |
 | `prose-list` | WARN | closed set padded into a paragraph |
+| `quote-broken` | FAIL | blockquote line that lost its `>` marker |
 | `prose-long` | FAIL | one giant prose line |
 | `release-date` | FAIL | document with no date |
 | `release-drift` | FAIL | document edited after its release |

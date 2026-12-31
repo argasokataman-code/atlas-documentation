@@ -28,6 +28,8 @@ import {
 import { lintShape } from "./lib/gates-shape.mjs";
 import { lintDiagrams } from "./lib/gates-diagram.mjs";
 import { lintLinks } from "./lib/gates-links.mjs";
+import { lintIdRefs } from "./lib/gates-idref.mjs";
+import { lintChangeRequests } from "./lib/gates-changes.mjs";
 import { runRelease } from "./lib/gates-release.mjs";
 
 // Everything below runs inside `main` so an early exit can `return`. A top-level `return` is
@@ -48,16 +50,16 @@ function main() {
   const HERE = dirname(fileURLToPath(import.meta.url));
 
   const GATES = [
-    "abbrev-undefined", "anchor", "author", "bold-ratio", "cell-long", "changelog-entry",
+    "abbrev-undefined", "anchor", "author", "bold-ratio", "cell-long", "change-lifecycle", "change-request", "changelog-entry",
     "changelog-missing", "classification", "contrast-repeat", "dash", "dead-link", "decimal-comma",
     "bullet-long", "delayed-opener", "diagram-ascii", "diagram-flow", "diagram-required", "diagram-section", "doc-line-ref", "dup-paragraph",
     "empty-cell", "fence-balance", "fence-lang", "first-person", "h1", "header-required",
-    "heading-dup", "heading-level", "heading-numbered", "heading-order", "hedge-stack", "links",
+    "heading-arrow", "heading-dup", "heading-level", "heading-numbered", "heading-order", "hedge-stack", "id-ref", "id-ref-unused", "links",
     "list-marker", "mermaid-valid", "owner-role", "paragraph-long", "prose-list", "prose-long", "release-date",
     "release-drift", "release-manifest", "release-missing", "release-name", "release-version",
     "revision-log", "roadmap-code", "row-long", "secret-banner", "sentence-fragment", "sentence-long",
     "sentence-split", "sentence-target", "slop", "status-value", "summary-closer", "table-blank",
-    "table-cols", "todo-marker", "vague-link",
+    "quote-broken", "table-cols", "todo-marker", "vague-link",
   ];
 
   const STARTER_CONFIG = {
@@ -75,6 +77,14 @@ function main() {
       classificationBanner: null,
     },
     release: { dir: "docs/releases", manifest: null },
+    changes: {
+      register: "docs/changes/CHANGES.md",
+      cutoff: null,
+      grandfathered: {},
+      lifecycle: ["Request", "Analysis", "Draft", "Review", "Approved", "Implementation", "Verification", "Release"],
+      statusLabel: "Status",
+      statusValues: null,
+    },
     mermaid: { required: ["**/*FLOW*.md", "**/*SRS*.md"] },
   };
 
@@ -101,6 +111,13 @@ function main() {
       mkdirSync(dirname(standardPath), { recursive: true });
       writeFileSync(standardPath, readFileSync(template, "utf8"));
       console.log(`docguard: wrote ${relative(ROOT, standardPath)} (edit the header, then keep the rules)`);
+    }
+    const changesTemplate = join(HERE, "templates", "CHANGES.md");
+    const changesPath = join(ROOT, STARTER_CONFIG.changes.register);
+    if (existsSync(changesTemplate) && !existsSync(changesPath)) {
+      mkdirSync(dirname(changesPath), { recursive: true });
+      writeFileSync(changesPath, readFileSync(changesTemplate, "utf8"));
+      console.log(`docguard: wrote ${relative(ROOT, changesPath)} (edit the header, then record CRs here)`);
     }
     console.log("docguard: next: node scripts/docguard.mjs --rules  (compare with the standard's gate table)");
     process.exitCode = 0;
@@ -143,6 +160,20 @@ function main() {
   if (cfg.links !== false) {
     const links = lintLinks(ROOT, files, { checkDeadLinks: cfg.links?.dead !== false });
     for (const p of links.fails) problems.push({ file: "links", ...p });
+  }
+
+  // Rule ids are checked separately from links: a correctly written link can still point at a
+  // section that does not contain the rule, and a plain `BR-71` is not a link at all, so the
+  // link gate has nothing to inspect. Enabled by default because a document that quotes rules
+  // is the normal case; a project with no rule ids sets `idRefs: false`.
+  if (cfg.idRefs !== false) {
+    const idrefs = lintIdRefs(ROOT, files, cfg.idRefs || {});
+    for (const p of idrefs.fails) problems.push({ file: "id-ref", ...p });
+  }
+
+  if (cfg.changes !== false) {
+    const changes = lintChangeRequests(ROOT, files, { ...(cfg.changes || {}), ruleDocs: cfg.ruleDocs || [] });
+    for (const p of changes.fails) problems.push({ file: p.file, ...p });
   }
 
   // Release gates apply to product documents only. A rule document describes the process and is

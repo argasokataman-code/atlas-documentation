@@ -11,38 +11,25 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { dirname, join, relative, resolve, basename } from "node:path";
+import { anchorsOfText } from "./anchor.mjs";
 
 const PATHLIKE = /(?:^|[\s(])`?(docs\/[\w./@-]+\.md)`?/g;
 
 /**
- * Heading anchor exactly as GitHub generates it (github-slugger):
- * lowercase, drop punctuation, keep `-` and `_`, turn every space into one hyphen, and append
- * `-1`, `-2` to repeated headings. `\s+` collapsing is wrong here: "token - event" becomes
- * `token---event` on GitHub, and a collapsed slug reports a working link as dead.
+ * Markdown link target, optionally wrapped in angle brackets.
+ *
+ * Two forms are valid and both occur: `[x](docs/a.md)` and `[x](<docs/a b.md>)`. The second
+ * exists so a path with spaces survives. A pattern that does not strip the angle brackets
+ * captures `<docs/a.md>` as the target, `existsSync` then fails, and every correct link is
+ * reported as dead. The clean fixture never used that form, so the selftest could not see it.
  */
-function baseAnchor(heading) {
-  return heading
-    .replace(/^#+\s+/, "")
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}\s_-]/gu, "")
-    .trim()
-    .replace(/ /g, "-");
-}
+const LINK_RE = /!?\[([^\]]*)\]\(\s*<?([^)>\s]+)>?\s*(?:"[^"]*")?\s*\)/g;
 
-function headingsOf(text) {
-  const out = new Set();
-  const seen = new Map();
-  let fence = false;
-  for (const line of text.split("\n")) {
-    if (/^\s*```/.test(line)) { fence = !fence; continue; }
-    if (fence || !/^#{1,6}\s+/.test(line)) continue;
-    const base = baseAnchor(line);
-    const n = seen.get(base) || 0;
-    seen.set(base, n + 1);
-    out.add(n === 0 ? base : `${base}-${n}`);
-  }
-  return out;
-}
+/**
+ * Heading anchors come from anchor.mjs so this gate and the index generator agree. A second
+ * copy of the slug rule is how a working link gets reported as dead.
+ */
+const headingsOf = (text) => anchorsOfText(text);
 
 export function lintLinks(root, files, { checkDeadLinks = true } = {}) {
   const fails = [];
@@ -84,7 +71,7 @@ export function lintLinks(root, files, { checkDeadLinks = true } = {}) {
       if (!checkDeadLinks) return;
 
       // Markdown links and images with a relative target.
-      for (const m of line.matchAll(/!?\[([^\]]*)\]\(([^)\s]+)(?:\s+"[^"]*")?\)/g)) {
+      for (const m of line.matchAll(LINK_RE)) {
         const rawTarget = m[2];
         if (/^(?:https?:|mailto:|tel:|#)/.test(rawTarget)) {
           // a bare "#anchor" points inside this document
