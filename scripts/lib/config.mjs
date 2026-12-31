@@ -192,6 +192,8 @@ const DEFAULT_CONFIG = {
     // Abbreviations whose period does not end a sentence. Bare words only, no trailing period.
     guard: "dll|dsb|dst|etc|vs|hlm|vol|th|No|PT|CV|a\\.l|s\\.d|mis|dgn|sbg|e\\.g|i\\.e",
   },
+  // Index depth per path. CR registers keep one row per CR so a long list stays readable.
+  index: { maxLevel: { "docs/changes/**": 2 } },
   // Release tracking. Disabled unless a releases directory is configured.
   release: { dir: null, manifest: "RELEASES.md" },
   // Change requests. `cutoff: null` disables the change-request gate until a project opts in.
@@ -241,6 +243,8 @@ function mergePreset(cfg) {
   out.header = { ...DEFAULT_CONFIG.header, ...(cfg.header || {}) };
   out.header.keys = { ...DEFAULT_CONFIG.header.keys, ...(cfg.header?.keys || {}) };
   out.sentences = { ...DEFAULT_CONFIG.sentences, ...(cfg.sentences || {}) };
+  out.index = { ...DEFAULT_CONFIG.index, ...(cfg.index || {}) };
+  out.index.maxLevel = { ...DEFAULT_CONFIG.index.maxLevel, ...(cfg.index?.maxLevel || {}) };
   out.release = { ...DEFAULT_CONFIG.release, ...(cfg.release || {}) };
   out.changes = { ...DEFAULT_CONFIG.changes, ...(cfg.changes || {}) };
   out.standardDoc = cfg.standardDoc || DEFAULT_CONFIG.standardDoc;

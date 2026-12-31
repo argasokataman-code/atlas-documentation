@@ -79,6 +79,15 @@ function main() {
     return slugifyHeading(title);
   }
 
+  /** Deepest heading level a folder index lists for one document, default 4. */
+  function maxLevelFor(rel) {
+    let max = 4;
+    for (const [glob, level] of Object.entries(cfg.index?.maxLevel || {})) {
+      if (matchesAny(rel, [glob])) max = Math.min(max, Number(level) || 4);
+    }
+    return max;
+  }
+
   const written = [];
   const stale = [];
   const orphans = [];
@@ -112,11 +121,14 @@ function main() {
       const ids = new Set(sects.flatMap((s) => s.ids));
       rootRows.push({ folder, rel, version, date, sections: sects.length, ids: ids.size });
 
-      // Per-document index.
-      const rows = sects.map((s) => {
-        const link = `[${s.title.replace(/\|/g, "\\|")}](<${basename(rel)}#${anchor(s.title)}>)`;
-        return `| ${"  ".repeat(Math.max(0, s.level - 2))}${link} | ${s.ids.join(", ") || "-"} |`;
-      });
+      // Per-document index. A maxLevel override keeps long registers readable: docs/changes
+      // lists each CR as one top-level row instead of every CR's subheading.
+      const rows = sects
+        .filter((s) => s.level <= maxLevelFor(rel))
+        .map((s) => {
+          const link = `[${s.title.replace(/\|/g, "\\|")}](<${basename(rel)}#${anchor(s.title)}>)`;
+          return `| ${"  ".repeat(Math.max(0, s.level - 2))}${link} | ${s.ids.join(", ") || "-"} |`;
+        });
       const docIndex = [
         `# INDEX — ${folder === "." ? "docs" : folder}`,
         "",

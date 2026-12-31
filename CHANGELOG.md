@@ -2,6 +2,14 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan Semantic Versioning.
 
+## [1.2.0] - 2026-12-31
+
+### Added
+
+- Config `index.maxLevel` untuk membatasi level heading di index per folder; default
+  `{"docs/changes/**": 2}` membuat daftar CR tetap satu baris per CR walau tiap CR punya banyak
+  subheading detail.
+
 ## [1.1.0] - 2026-12-31
 
 ### Added

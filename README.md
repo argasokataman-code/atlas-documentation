@@ -1,6 +1,6 @@
 # atlas-documentation
 
-Versi: 1.1.0 (lihat `CHANGELOG.md`).
+Versi: 1.2.0 (lihat `CHANGELOG.md`).
 
 Skill OpenCode: documentation standard yang enforceable. Filosofi satu baris: **a rule without a
 gate is decoration.** Tiap aturan di `docs/STANDARD.md` wajib menunjuk gate yang bisa gagal, dan
@@ -98,7 +98,8 @@ Set `language: "id"` di `docguard.config.json` buat dokumen Indonesia.
 Nyalakan change request: isi `changes.cutoff` (tanggal ISO) dan salin pola
 `scripts/templates/CHANGES.md` ke `changes.register`. Changelog yang bertanggal mulai cutoff wajib
 menyebut `CR-NNN` terdaftar, dan tiap CR wajib punya diagram lifecycle, detail, dan baris tiap
-tahap lifecycle.
+tahap lifecycle. Index `docs/changes/INDEX.md` memakai `index.maxLevel` default `2`, jadi tiap CR
+cukup satu baris walau subheading detailnya banyak.
 
 ## Gate (65)
 

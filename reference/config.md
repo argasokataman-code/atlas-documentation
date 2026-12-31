@@ -37,6 +37,7 @@ also work. `node scripts/docguard.mjs --init` writes a starter.
     "statusLabel": "Status",
     "statusValues": ["Review", "Disetujui", "Ditolak"]
   },
+  "index": { "maxLevel": { "docs/changes/**": 2 } },
   "mermaid": { "required": ["**/*BISNIS-FLOW*.md", "**/*SRS*.md"] },
   "roadmapHeading": "(roadmap|rencana|peta jalan)",
   "decimalSeparator": "dot",
@@ -110,6 +111,13 @@ The version comes from the H1 (`# TITLE v2.9`), the date from `| Date | 7 Decemb
 `Date: 2026-12-07`. Both forms parse.
 
 `manifest` is optional; when set, the gate requires the file to exist.
+
+### `index.maxLevel`
+
+Map of path glob to the deepest heading level `docindex` lists in that folder index. Default
+`{"docs/changes/**": 2}` keeps a CR register readable: every CR is one `##` row and its `###`
+subsections stay in the document. A deeper value increases rows; the root `docs/INDEX.md` still
+counts all sections.
 
 ### `changes`
 

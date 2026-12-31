@@ -77,6 +77,7 @@ function main() {
       classificationBanner: null,
     },
     release: { dir: "docs/releases", manifest: null },
+    index: { maxLevel: { "docs/changes/**": 2 } },
     changes: {
       register: "docs/changes/CHANGES.md",
       cutoff: null,

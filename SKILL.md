@@ -5,7 +5,7 @@ description: Machine-enforced documentation standard for any repo. Turns a prose
 
 # Atlas Documentation
 
-Version: 1.1.0 (see `CHANGELOG.md`).
+Version: 1.2.0 (see `CHANGELOG.md`).
 
 A standard is only real if something breaks when you violate it. This skill installs that
 something: a config-driven gate runner plus a written standard whose every rule names the gate
@@ -66,6 +66,7 @@ node scripts/docguard.mjs --init
 | `header.required` | which of those must be present |
 | `header.classification` | value plus banner text; set once, both gates follow |
 | `release.dir` | frozen release directory; `null` disables release gates |
+| `index.maxLevel` | map of path glob to deepest heading level listed in the folder index; default `{"docs/changes/**": 2}` keeps one row per CR |
 | `changes.register` | change request register path; template at `templates/CHANGES.md` |
 | `changes.cutoff` | ISO date; latest changelog entries on or after it must cite a registered CR; `null` disables the gate |
 | `changes.lifecycle` | stage names every CR detail table must contain |
