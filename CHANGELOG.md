@@ -2,6 +2,15 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan Semantic Versioning.
 
+## [1.3.0] - 2026-12-31
+
+### Changed
+
+- Lengkapi standar CR di `scripts/templates/STANDARD.md` §6.3: identitas `CR-NNN`, satu H2 per CR,
+  status dan tahap sinkron, urutan 11 bagian CR, keputusan approval, verifikasi, dan rollback.
+- Lengkapi `scripts/templates/CHANGES.md` dengan Impact Analysis, Risks and Mitigations,
+  Alternatives Considered, Implementation Plan and Acceptance Criteria, dan Rollback.
+
 ## [1.2.0] - 2026-12-31
 
 ### Added

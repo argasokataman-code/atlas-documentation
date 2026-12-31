@@ -233,6 +233,24 @@ Implementation starts only after the approval stage is recorded.
 A CR that changes BRS, PRD, SRS, API, or Security updates the register in the same change as the
 document versions.
 
+CR identity and register shape:
+
+| Rule | Check |
+|---|---|
+| ID is `CR-NNN`, assigned once, never reused or renumbered | owner review |
+| Every CR is one top-level `## N. CR-NNN <title>` section in the register | `index.maxLevel` keeps the folder index at one row per CR |
+| Register table row and detail lifecycle table show the same status and stage | owner review |
+| The detail section follows the template at `templates/CHANGES.md` | owner review |
+
+Every CR detail carries these sections in order: summary, lifecycle, affected documents and
+versions, impact analysis, risks and mitigations, alternatives considered, implementation plan and
+acceptance criteria, rollback, decisions and approval, verification, and change history.
+A small documentation-only CR may write `Not applicable` with a one-line reason for a section that
+does not apply; deleting the section is not allowed.
+Approval records date, approver role, decision, and reason when rejected.
+Verification records the command and result that prove each acceptance criterion.
+Rollback states how code and toggles return without deleting data or frozen releases.
+
 ## 7. IDENTIFIERS
 
 Requirement identifiers are stable and unique across the project.

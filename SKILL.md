@@ -5,7 +5,7 @@ description: Machine-enforced documentation standard for any repo. Turns a prose
 
 # Atlas Documentation
 
-Version: 1.2.0 (see `CHANGELOG.md`).
+Version: 1.3.0 (see `CHANGELOG.md`).
 
 A standard is only real if something breaks when you violate it. This skill installs that
 something: a config-driven gate runner plus a written standard whose every rule names the gate
