@@ -1,6 +1,6 @@
 # atlas-documentation
 
-Versi: 1.3.0 (lihat `CHANGELOG.md`).
+Versi: 1.4.0 (lihat `CHANGELOG.md`).
 
 Skill OpenCode: documentation standard yang enforceable. Filosofi satu baris: **a rule without a
 gate is decoration.** Tiap aturan di `docs/STANDARD.md` wajib menunjuk gate yang bisa gagal, dan
