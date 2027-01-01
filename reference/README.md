@@ -46,7 +46,7 @@
 | "click here" as link text | `vague-link` | FAIL |
 | `## [2.9]` with no date | `changelog-entry` | FAIL |
 | Document edited after `--cut` | `release-drift` | FAIL |
-| New changelog entry cites no registered CR | `change-request` | FAIL |
+| Changelog entry cites an unregistered CR (ordinary entries may omit CR) | `change-request` | FAIL |
 | CR lifecycle diagram, detail, stage row, or status invalid | `change-lifecycle` | FAIL |
 | Rule id quoted as plain text | `id-ref` | FAIL |
 | Rule id definition never cited | `id-ref-unused` | FAIL |

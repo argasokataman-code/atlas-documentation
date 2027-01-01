@@ -4,8 +4,10 @@
 // The release gates prove that a version has a date and a frozen file. They do not prove that
 // anyone asked for the change, who approved it, or where its lifecycle is recorded. Two gates
 // close that gap:
-//   change-request   every governed document whose latest CHANGELOG entry is dated on or after
-//                    the cutoff cites a CR-NNN id listed in the register.
+//   change-request   any governed document whose latest CHANGELOG entry is dated on or after
+//                    the cutoff and cites a CR-NNN must cite an id listed in the register.
+//                    Entries without a CR id are allowed for ordinary fixes and document syncs,
+//                    so agents do not invent CRs just to satisfy the gate.
 //   change-lifecycle every registered CR has a detail section with a row for each configured
 //                    lifecycle stage, the register draws the lifecycle, and the status column
 //                    stays inside the configured values.
@@ -113,15 +115,6 @@ export function lintChangeRequests(root, files, opts = {}) {
       }
       const entry = lines.slice(start, end).join("\n");
       const refs = [...new Set(entry.match(CR_RE) || [])];
-      if (refs.length === 0) {
-        fails.push({
-          file: rel,
-          rule: "change-request",
-          line: 0,
-          msg: `latest changelog entry ${head[1]} (${head[2]}) cites no CR id; add CR-NNN and record it in ${registerRel}`,
-        });
-        continue;
-      }
       const unknown = refs.filter((id) => !registered.has(id));
       if (unknown.length) {
         fails.push({

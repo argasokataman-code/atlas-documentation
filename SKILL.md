@@ -5,7 +5,7 @@ description: Machine-enforced documentation standard for any repo. Turns a prose
 
 # Atlas Documentation
 
-Version: 1.3.0 (see `CHANGELOG.md`).
+Version: 1.4.0 (see `CHANGELOG.md`).
 
 A standard is only real if something breaks when you violate it. This skill installs that
 something: a config-driven gate runner plus a written standard whose every rule names the gate
@@ -68,7 +68,7 @@ node scripts/docguard.mjs --init
 | `release.dir` | frozen release directory; `null` disables release gates |
 | `index.maxLevel` | map of path glob to deepest heading level listed in the folder index; default `{"docs/changes/**": 2}` keeps one row per CR |
 | `changes.register` | change request register path; template at `templates/CHANGES.md` |
-| `changes.cutoff` | ISO date; latest changelog entries on or after it must cite a registered CR; `null` disables the gate |
+| `changes.cutoff` | ISO date; latest changelog entries on or after it that cite a CR must use a registered id (entries without CR are allowed); `null` disables the gate |
 | `changes.lifecycle` | stage names every CR detail table must contain |
 | `changes.statusValues` | allowed register status values; `null` skips the value check |
 | `changes.grandfathered` | changelog path to version map skipped for pre-register releases |
@@ -217,7 +217,10 @@ State these to the user instead of claiming more than the gates do:
 - Release gates assume one version per document in the H1. A project versioning a whole set of
   documents together needs `release.dir: null` and a different mechanism.
 - Change request gates are off until `changes.cutoff` is set. `change-request` checks only the
-  latest dated changelog entry per topic; older entries are history. `change-lifecycle` checks
-  the configured stage names and optionally configured status values, not whether a decision is
-  sound or an approval is genuine. `changes.grandfathered` skips exactly one pre-register version
-  per changelog path.
+  latest dated changelog entry per topic; older entries are history, and an entry without CR is
+  valid for an ordinary fix or document sync. `change-lifecycle` checks the configured stage
+  names and optionally configured status values, not whether a decision is sound or an approval
+  is genuine. `changes.grandfathered` skips exactly one pre-register version per changelog path.
+- A CR in `Review` may carry a complete execution plan, affected files, acceptance criteria, and
+  verification commands while waiting for the owner's command. Drafting details is not approval;
+  implementation starts only after the owner records the approval stage.

@@ -2,6 +2,16 @@
 
 Format mengikuti [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) dan Semantic Versioning.
 
+## [1.4.0] - 2027-01-01
+
+### Changed
+
+- `change-request` no longer requires every post-cutoff changelog entry to cite a CR; ordinary
+  fixes and document syncs may omit CR, while any cited CR must be registered.
+- Document that a CR in `Review` may carry a full execution plan and file details while waiting
+  for the owner command; implementation still starts only after approval.
+- Update selftest and reference docs for the new change-request behavior.
+
 ## [1.3.0] - 2026-12-31
 
 ### Changed

@@ -128,13 +128,13 @@ and frozen release; `node scripts/docguard.mjs --init` copies the template there
 | Key | Meaning |
 |---|---|
 | `register` | path of the CR register, default `docs/changes/CHANGES.md` |
-| `cutoff` | `YYYY-MM-DD`; latest changelog entries dated on or after it must cite a registered `CR-NNN` |
+| `cutoff` | `YYYY-MM-DD`; latest changelog entries dated on or after it that cite a CR must use a registered `CR-NNN` (no CR is allowed for ordinary changes) |
 | `grandfathered` | map of changelog path to one version skipped for pre-register history |
 | `lifecycle` | stage names every CR detail lifecycle table must list with a non-empty status |
 | `statusLabel` | header label of the register status column, default `Status` |
 | `statusValues` | allowed register status values; `null` skips the value check |
 
-`change-request` fails when the cite is missing or names an unregistered CR.
+`change-request` fails only when a cited CR is unregistered; entries without a CR are allowed. `change-lifecycle` checks registered CR lifecycle rows and status values when configured, not whether approval is genuine.
 `change-lifecycle` fails when the register has no Mermaid lifecycle diagram, a registered CR has
 no detail heading, a lifecycle stage row is missing or empty, or a register status is outside
 `statusValues`. The gate checks traceability and structure; it does not judge whether the approval

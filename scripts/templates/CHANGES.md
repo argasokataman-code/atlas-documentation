@@ -39,7 +39,7 @@ stateDiagram-v2
 | Request | Requester records the problem, date, and initial scope | Register row and summary |
 | Analysis | Impact on requirements, design, API, security, and risks is mapped | List of affected documents and areas |
 | Draft | Documents are written and frozen as a candidate version | New version, changelog, and summary |
-| Review | Owner decides whether the change proceeds | Document links and approval status |
+| Review | Owner decides whether the change proceeds; full execution plan and details may already be recorded | Document links, execution details, and approval status |
 | Approved | Owner accepts the change and its plan | Date, approver, and decision note |
 | Rejected | Owner stops the change with a recorded reason | Date, approver, and rejection reason |
 | Implementation | Code and follow-up edits start after approval | Commit or working tree and file list |
@@ -65,7 +65,7 @@ One top-level `## N. CR-NNN` heading per CR keeps the folder index at one row pe
 | Request | Done | YYYY-MM-DD | Source instruction or ticket |
 | Analysis | Done | YYYY-MM-DD | Affected documents and rules |
 | Draft | Done | YYYY-MM-DD | Candidate versions and changelog |
-| Review | Waiting | - | Owner approval is pending |
+| Review | Waiting | - | Owner approval is pending; execution plan may be complete but not run |
 | Approved | Not started | - | - |
 | Rejected | Not applicable | - | Filled only when owner rejects with a reason |
 | Implementation | Not started | - | - |
@@ -105,7 +105,7 @@ One top-level `## N. CR-NNN` heading per CR keeps the folder index at one row pe
 
 ### 3.7 Implementation Plan and Acceptance Criteria
 
-1. First step after approval, with the document or code area it touches.
+1. First step after approval, with the document or code area it touches; list full execution details while still in Review.
 2. Second step, and so on through verification.
 
 | Criterion | Acceptance condition | Evidence requested |

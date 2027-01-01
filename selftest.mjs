@@ -235,7 +235,8 @@ const CASES = [
   ["release-manifest", "release-manifest", (t) => t, null, { config: { release: { dir: "docs/releases", manifest: "docs/RELEASES.md" } } }],
 
   // Change request gates. The register fixture carries CR-001 with a complete lifecycle.
-  ["change-request", "change-request", (t) => t, null, { register: REGISTER, changelogText: "## [1.0] - 2026-12-31\n\n- Change without a CR.\n", config: { changes: CHANGE_ON } }],
+  // Ordinary entries may omit a CR id; citing a CR requires a registered row.
+  ["change-request-no-cr", "none", (t) => t, null, { expectClean: true, register: REGISTER, changelogText: "## [1.0] - 2026-12-31\n\n- Change without a CR.\n", config: { changes: CHANGE_ON } }],
   ["change-request-unregistered", "change-request", (t) => t, null, { register: REGISTER, changelogText: "## [1.0] - 2026-12-31\n\n- Change (CR-009).\n", config: { changes: CHANGE_ON } }],
   ["change-request-ok", "none", (t) => t, null, { expectClean: true, register: REGISTER, changelogText: "## [1.0] - 2026-12-31\n\n- Change (CR-001).\n", config: { changes: CHANGE_ON } }],
   ["change-lifecycle-diagram", "change-lifecycle", (t) => t, null, { register: REGISTER.replace(/```mermaid[\s\S]*?```\n/, ""), config: { changes: CHANGE_ON } }],

@@ -213,8 +213,8 @@ in the H1 and in `CHANGELOG.md`; the filename stays stable so links never break.
 
 ### 6.3 Change Request
 
-Every governed document whose latest changelog entry is dated on or after `changes.cutoff` must
-cite a registered `CR-NNN` id in that entry.
+A latest changelog entry dated on or after `changes.cutoff` that cites `CR-NNN` must use a registered id.
+Ordinary fixes and document syncs may omit a CR id; do not create a CR only to satisfy a changelog citation.
 The register lives in `changes.register` and records the request date, scope, lifecycle, affected
 versions, approval, and verification evidence.
 The register is a governed document with its own version, changelog, and frozen release.
@@ -223,13 +223,14 @@ for that exact version only.
 
 | Rule | Gate |
 |---|---|
-| Latest changelog entry dated on or after the cutoff cites a registered `CR-NNN` id | `change-request` |
+| A latest changelog entry dated on or after the cutoff that cites `CR-NNN` uses a registered id | `change-request` |
 | Register draws the lifecycle, every CR has a detail section, and each lifecycle stage has a row | `change-lifecycle` |
 | Register status stays inside `changes.statusValues` when configured | `change-lifecycle` |
 
 A change request moves through the configured lifecycle: request, analysis, draft, review,
 approval or rejection, implementation, verification, release.
 Implementation starts only after the approval stage is recorded.
+A CR in `Review` may contain a complete execution plan, file list, acceptance criteria, and verification commands while waiting for the owner command.
 A CR that changes BRS, PRD, SRS, API, or Security updates the register in the same change as the
 document versions.
 
@@ -277,7 +278,7 @@ match it exactly.
 | `bold-ratio` | WARN | bold used as decoration |
 | `cell-long` | FAIL | unreadable table cell |
 | `change-lifecycle` | FAIL | missing lifecycle diagram, detail, stage, or invalid register status |
-| `change-request` | FAIL | new document version without a registered change request |
+| `change-request` | FAIL | latest changelog cites an unregistered change request |
 | `changelog-entry` | FAIL | version with no dated changelog entry |
 | `changelog-missing` | FAIL | version history with nowhere to live |
 | `classification` | FAIL | missing classification field |
